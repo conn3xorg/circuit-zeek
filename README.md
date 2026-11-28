@@ -12,7 +12,7 @@ It runs on Ubuntu 24.04 and Debian 13. Zeek doesn't build packages for Rocky Lin
 
 ```hcl
 module "zeek" {
-  source = "github.com/conn3xorg/circuit-zeek?ref=v0.1.4"
+  source = "github.com/conn3xorg/circuit-zeek?ref=v0.2.0"
 
   hosts                = { sensor1 = "203.0.113.10" }
   ssh_private_key_file = "~/.ssh/id_ed25519"
@@ -137,7 +137,7 @@ The circuit stops at plan time on any other distribution, with a message saying 
 
 ## Requirements
 
-Requires Conn3x v0.6.9 or later and systemd on each host, with access to `download.opensuse.org`. Zeek used about 260 MB of memory on an idle 2 GB droplet; give a busier sensor more.
+Requires Conn3x v0.39.0 or later, for `probe` and `only_if`, and systemd on each host, with access to `download.opensuse.org`. Zeek used about 260 MB of memory on an idle 2 GB droplet; give a busier sensor more.
 
 ## Tested on
 
