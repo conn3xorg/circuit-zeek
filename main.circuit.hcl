@@ -128,11 +128,34 @@ circuit "zeek" {
   # removes the old line. remove, not purge, so the config stays, and
   # /opt/zeek/logs and /opt/zeek/spool aren't the packages' to remove. The
   # steps below then install the new line, write the config again and
-  # restart Zeek.
-  step "old_series" {
+  # restart Zeek. The three steps run only while the probe finds another
+  # line installed, and each new zeek_series runs them again.
+  probe "other_series" {
+    command = "[ -n \"$(${local.other_series})\" ]"
+  }
+
+  step "download" {
+    only_if = data.conn3x_command.zeek__other_series[each.key].exit_code == 0
     command {
-      command = "old=$(${local.other_series}) && DEBIAN_FRONTEND=noninteractive apt-get install -y --download-only zeekctl-${var.zeek_series} && { systemctl stop zeek 2>/dev/null || true; } && DEBIAN_FRONTEND=noninteractive apt-get remove -y $old"
-      unless  = "[ -z \"$(${local.other_series})\" ]"
+      command  = "DEBIAN_FRONTEND=noninteractive apt-get install -y --download-only zeekctl-${var.zeek_series}"
+      triggers = { series = var.zeek_series }
+    }
+  }
+
+  step "stop" {
+    only_if = data.conn3x_command.zeek__other_series[each.key].exit_code == 0
+    service_action {
+      name     = "zeek"
+      action   = "stop"
+      triggers = { series = var.zeek_series }
+    }
+  }
+
+  step "old_series" {
+    only_if = data.conn3x_command.zeek__other_series[each.key].exit_code == 0
+    command {
+      command  = "old=$(${local.other_series}) && DEBIAN_FRONTEND=noninteractive apt-get remove -y $old"
+      triggers = { series = var.zeek_series }
     }
   }
 
