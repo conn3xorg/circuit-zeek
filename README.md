@@ -67,7 +67,7 @@ A sensor on a mirror port or tap sees the checksums that went over the wire, and
 
 On each host, in order:
 
-1. Adds Zeek's repository on the openSUSE Build Service, `download.opensuse.org/repositories/security:/zeek/`, for the host's release (`xUbuntu_24.04` or `Debian_13`), with its signing key from [files/zeek-obs.asc](files/zeek-obs.asc). That key expires on 2 December 2026; see [The signing key](#the-signing-key).
+1. Adds Zeek's repository on the openSUSE Build Service, `download.opensuse.org/repositories/security:/zeek/`, for the host's release (`xUbuntu_24.04` or `Debian_13`), with its signing key from [files/zeek-obs.asc](files/zeek-obs.asc). That key expires on 26 January 2029; see [The signing key](#the-signing-key).
 2. If another release line is installed, such as `zeekctl-8.0` and `zeek-8.0-core` after `zeek_series` was raised, stops Zeek and removes those packages. They're removed, not purged, and `/opt/zeek/logs` and `/opt/zeek/spool` stay. Then installs `zeekctl-9.0`, which pulls in `zeek-9.0-core`. Both live under `/opt/zeek`. The `zeek-9.0` package would add the compilers and headers for building plugins, which a sensor doesn't need.
 3. Writes `/opt/zeek/etc/node.cfg` with one standalone node on your interface, `/opt/zeek/etc/networks.cfg` from `networks`, and `/opt/zeek/etc/zeekctl.cfg` with the package's settings and your log retention. Then writes `/opt/zeek/share/zeek/site/conn3x.zeek`, which loads `policy/tuning/json-logs` and your `local_zeek` lines. zeekctl loads it after the package's own `local.zeek`, which stays as shipped.
 4. Runs `zeekctl check`, and only if it passes, `zeekctl install`, which copies the config and scripts to where the running Zeek reads them. A script error stops the apply with Zeek's own message, such as `error in /opt/zeek/share/zeek/site/conn3x.zeek, line 4: syntax error`, and the running Zeek carries on with the last config that passed. The next apply runs the check again.
@@ -80,7 +80,7 @@ Zeek runs as root, as zeekctl starts it. zeekctl's mail reports are off, since m
 
 ### The signing key
 
-The openSUSE Build Service signs Zeek's repository with a key that expires on 2 December 2026. The service usually extends a project key shortly before it runs out, but the circuit carries its own copy, and once that copy's date passes, apt refuses the repository and the package step fails. Update to a release of this circuit carrying the extended key before then. Hosts that already have Zeek keep running it either way. Check the date with:
+The openSUSE Build Service signs Zeek's repository with a key that expires on 26 January 2029. The service extends a project key when it nears its date, but the circuit carries its own copy, and once that copy's date passes, apt refuses the repository: the package step fails, and `apt upgrade` stops bringing Zeek fixes. Releases before v0.2.1 carry a copy that expired on 2 December 2026, so update to v0.2.1 or later. Hosts that already have Zeek keep running it either way. Check the date with:
 
 ```sh
 gpg --show-keys files/zeek-obs.asc
@@ -88,7 +88,7 @@ gpg --show-keys files/zeek-obs.asc
 
 ### Zeek versions
 
-`zeek_series` picks the release line, `9.0` by default. Zeek's X.0 lines are its long-term support releases; 9.0 came out in August 2026 and 9.0.1 is current. The host gets the newest release on the line and `apt upgrade` keeps it there, moving to 9.0.2 and so on but never to 9.1 or 10.0. The repository keeps only the newest release of each line, so there's no pinning an exact one.
+`zeek_series` picks the release line, `9.0` by default. Zeek's X.0 lines are its long-term support releases; 9.0 came out in August 2026 and 9.0.2 is current. The host gets the newest release on the line and `apt upgrade` keeps it there, moving to 9.0.2 and so on but never to 9.1 or 10.0. The repository keeps only the newest release of each line, so there's no pinning an exact one.
 
 After an `apt upgrade` brings a new Zeek, `zeekctl status` says `new zeek version detected`. Run `zeekctl deploy` on the host to restart onto it. Changing `zeek_series` removes the old line's packages, installs the new one and runs the check, install and restart for you. The lines all install into `/opt/zeek`, so only one can be installed at a time.
 

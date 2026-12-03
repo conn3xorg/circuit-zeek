@@ -113,7 +113,7 @@ circuit "zeek" {
 
   # Zeek's own repository on the openSUSE Build Service, a flat repository
   # per release. Its signing key, in files/zeek-obs.asc, expires on
-  # 2 December 2026.
+  # 26 January 2029.
   step "repo" {
     repository {
       name   = "zeek"
